@@ -1,13 +1,24 @@
-/*
- * Click nbfs://nbhost/SystemFileSystem/Templates/Licenses/license-default.txt to change this license
- * Click nbfs://nbhost/SystemFileSystem/Templates/Classes/Class.java to edit this template
- */
 package database;
 
-/**
- *
- * @author judek
- */
 public class DBOperations {
     
+    public void selectOperation(String id){
+        DBOSelect dbo = new DBOperationsImpl();
+        dbo.selectOperation(id);
+    }
+    
+    public void insertOperation(String id, String name, String course){
+        DBOInsert dbo = new DBOperationsImpl();
+        dbo.insertOperation(id,name,course);
+    }
+    
+    public void updateOperation(String id, String name, String course){
+        DBOUpdate dbo = new DBOperationsImpl();
+        dbo.updateOperation(id,name,course);
+    }
+    
+    public void deleteOperation(String id){
+        DBODelete dbo = new DBOperationsImpl();
+        dbo.deleteOperation(id);
+    }
 }
