@@ -1,0 +1,46 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<?import javafx.scene.layout.*?>
+<?import javafx.scene.control.*?>
+<?import javafx.geometry.*?>
+
+<VBox alignment="CENTER" spacing="14"
+      xmlns="http://javafx.com/javafx/8"
+      xmlns:fx="http://javafx.com/fxml/1"
+      fx:controller="javasecurity.gui.LoginController"
+      prefWidth="400" prefHeight="340"
+      style="-fx-background-color: #2b2d42; -fx-padding: 40;">
+
+    <Label text="Password Manager"
+           style="-fx-font-size: 22px; -fx-font-weight: bold; -fx-text-fill: #ffffff;"/>
+
+    <Label text="Enter your credentials to continue"
+           style="-fx-font-size: 12px; -fx-text-fill: #8d99ae;"/>
+
+    <TextField fx:id="usernameField"
+               promptText="Username"
+               prefWidth="280"
+               style="-fx-background-color: #3d405b; -fx-text-fill: white;
+                      -fx-prompt-text-fill: #8d99ae; -fx-padding: 9;
+                      -fx-background-radius: 4;"/>
+
+    <PasswordField fx:id="passwordField"
+                   promptText="Password"
+                   prefWidth="280"
+                   style="-fx-background-color: #3d405b; -fx-text-fill: white;
+                          -fx-prompt-text-fill: #8d99ae; -fx-padding: 9;
+                          -fx-background-radius: 4;"/>
+
+    <Label fx:id="errorLabel"
+           text=""
+           style="-fx-text-fill: #e63946; -fx-font-size: 11px;"/>
+
+    <Button text="Login"
+            onAction="#onLoginButtonClick"
+            prefWidth="280"
+            style="-fx-background-color: #ef233c; -fx-text-fill: white;
+                   -fx-font-weight: bold; -fx-padding: 10;
+                   -fx-cursor: hand; -fx-background-radius: 4;"/>
+
+    <Label text="Default credentials:  admin  /  admin123"
+           style="-fx-font-size: 10px; -fx-text-fill: #8d99ae;"/>
+</VBox>
