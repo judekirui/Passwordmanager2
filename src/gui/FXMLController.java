@@ -1,7 +1,7 @@
 package gui;
 
-import javasecurity.model.Password;
-import javasecurity.repository.DBOperations;
+import database.DBOperations;
+import model.passwords;
 import javafx.collections.FXCollections;
 import javafx.collections.ObservableList;
 import javafx.fxml.FXML;
@@ -18,38 +18,42 @@ import java.util.ResourceBundle;
 
 public class FXMLController implements Initializable {
 
-    @FXML private TextField                      websiteField;
-    @FXML private TextField                      usernameField;
-    @FXML private PasswordField                  passwordField;
-    @FXML private TableView<Password>            passwordTable;
-    @FXML private TableColumn<Password, Integer> idColumn;
-    @FXML private TableColumn<Password, String>  websiteColumn;
-    @FXML private TableColumn<Password, String>  usernameColumn;
-    @FXML private TableColumn<Password, String>  passwordColumn;
-    @FXML private Label                          statusLabel;
+    @FXML private TextField            websiteField;
+    @FXML private TextField            usernameField;
+    @FXML private PasswordField        passwordField;
+    @FXML private TableView<passwords>  passwordTable;
+    @FXML private TableColumn<passwords, Integer> idColumn;
+    @FXML private TableColumn<passwords, String>  websiteColumn;
+    @FXML private TableColumn<passwords, String>  usernameColumn;
+    @FXML private TableColumn<passwords, String>  passwordColumn;
+    @FXML private Label                statusLabel;
 
     private DBOperations dbOps;
+    
+    // Add a variable to hold the currently logged-in user's ID
+    private int currentUserId;
 
     @Override
     public void initialize(URL url, ResourceBundle resourceBundle) {
         idColumn.setCellValueFactory(new PropertyValueFactory<>("id"));
         websiteColumn.setCellValueFactory(new PropertyValueFactory<>("website"));
-        usernameColumn.setCellValueFactory(new PropertyValueFactory<>("username"));
-        passwordColumn.setCellValueFactory(new PropertyValueFactory<>("password"));
+        usernameColumn.setCellValueFactory(new PropertyValueFactory<>("siteUsername"));
+        passwordColumn.setCellValueFactory(new PropertyValueFactory<>("sitePassword"));
 
         passwordTable.getSelectionModel().selectedItemProperty().addListener(
                 (observable, oldValue, newValue) -> {
                     if (newValue != null) {
                         websiteField.setText(newValue.getWebsite());
-                        usernameField.setText(newValue.getUsername());
-                        passwordField.setText(newValue.getPassword());
+                        usernameField.setText(newValue.getSiteUsername());
+                        passwordField.setText(newValue.getSitePassword());
                     }
                 }
         );
     }
 
-    public void initializeWithDependencies(DBOperations dbOperations) {
+    public void initializeWithDependencies(DBOperations dbOperations, int userId) {
         this.dbOps = dbOperations;
+        this.currentUserId = userId;
         refreshTable();
     }
 
@@ -64,8 +68,10 @@ public class FXMLController implements Initializable {
             return;
         }
 
-        Password p = new Password(0, website, username, password);
-        if (dbOps.savePassword(p)) {
+        // Use the 5-arg constructor (no id) for new entries — the DB assigns the id
+        passwords p = new passwords(currentUserId, website, username, password, "");
+        
+        if (dbOps.addPassword(p)) {
             statusLabel.setText("Password saved successfully.");
             refreshTable();
             clearFields();
@@ -76,15 +82,15 @@ public class FXMLController implements Initializable {
 
     @FXML
     public void onUpdateButtonClick() {
-        Password selected = passwordTable.getSelectionModel().getSelectedItem();
+        passwords selected = passwordTable.getSelectionModel().getSelectedItem();
         if (selected == null) {
             statusLabel.setText("Select a record to update.");
             return;
         }
 
         selected.setWebsite(websiteField.getText().trim());
-        selected.setUsername(usernameField.getText().trim());
-        selected.setPassword(passwordField.getText().trim());
+        selected.setSiteUsername(usernameField.getText().trim());
+        selected.setSitePassword(passwordField.getText().trim());
 
         if (dbOps.updatePassword(selected)) {
             statusLabel.setText("Password updated successfully.");
@@ -97,13 +103,14 @@ public class FXMLController implements Initializable {
 
     @FXML
     public void onDeleteButtonClick() {
-        Password selected = passwordTable.getSelectionModel().getSelectedItem();
+        passwords selected = passwordTable.getSelectionModel().getSelectedItem();
         if (selected == null) {
             statusLabel.setText("Select a record to delete.");
             return;
         }
 
-        if (dbOps.deletePassword(selected.getId())) {
+        // FIX: deletePassword requires both the password ID and the user ID
+        if (dbOps.deletePassword(selected.getId(), currentUserId)) {
             statusLabel.setText("Password deleted successfully.");
             refreshTable();
             clearFields();
@@ -119,8 +126,9 @@ public class FXMLController implements Initializable {
     }
 
     public void refreshTable() {
-        ObservableList<Password> data =
-                FXCollections.observableArrayList(dbOps.getAllPasswords());
+        // FIX: getAllPasswords requires the userId to know whose passwords to fetch
+        ObservableList<passwords> data =
+                FXCollections.observableArrayList(dbOps.getAllPasswords(currentUserId));
         passwordTable.setItems(data);
     }
 

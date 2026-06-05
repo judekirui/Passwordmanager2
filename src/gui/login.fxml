@@ -6,7 +6,7 @@
 <VBox alignment="CENTER" spacing="14"
       xmlns="http://javafx.com/javafx/8"
       xmlns:fx="http://javafx.com/fxml/1"
-      fx:controller="javasecurity.gui.LoginController"
+      fx:controller="gui.LoginController"
       prefWidth="400" prefHeight="340"
       style="-fx-background-color: #2b2d42; -fx-padding: 40;">
 

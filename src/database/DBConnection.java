@@ -1,33 +1,44 @@
 package database;
 
-import java.sql.*;
+import java.sql.Connection;
+import java.sql.DriverManager;
+import java.sql.SQLException;
 
 public class DBConnection {
-    
-    Connection con = getConnection();
-    String url = "";
-    String user = "";
-    String password = "";
-    
-    public Connection getConnection(){
-        Connection connection = null;
-        // Step 1: Load Driver
-        try{
-            Class.forName("org.postgresql.Driver");
-            System.out.println("Driver loaded successfully");
-        }catch(ClassNotFoundException cnfe){
-            System.out.println("Driver loading failed: "+cnfe.getMessage());
-        }
-        // Step 2: Establish Connection
-        try{
-            connection = DriverManager.getConnection(url, user, password);
-            System.out.println("Database connected successfully");
-        }catch(SQLException sqlee){
-            System.out.println("Connection failed: "+sqlee.getMessage());
+
+    public static String url      = "jdbc:postgresql://localhost:5432/postgres";
+    public static String user     = "postgres";
+    public static String password = "admin123"; //
+
+    public static Connection connection = null;
+
+    public static Connection getConnection() {
+        try {
+            if (connection == null || connection.isClosed()) {
+                Class.forName("org.postgresql.Driver");
+                connection = DriverManager.getConnection(url, user, password);
+                System.out.println("Connected to PostgreSQL successfully!");
+            }
+        } catch (ClassNotFoundException e) {
+            System.out.println("PostgreSQL Driver not found: " + e.getMessage());
+        } catch (SQLException e) {
+            System.out.println("Connection failed: " + e.getMessage());
+            e.printStackTrace();
         }
         
         return connection;
     }
-    
-    
+
+    public static void closeConnection() {
+        if (connection != null) {
+            try {
+                connection.close();
+                connection = null;
+                System.out.println("Connection closed.");
+            } catch (SQLException e) {
+                e.printStackTrace();
+            }
+        }
+    }
+
 }

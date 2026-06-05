@@ -1,7 +1,7 @@
 package gui;
 
-import javasecurity.repository.AuthOperations;
-import javasecurity.repository.DBOperations;
+import database.DBOperations;
+import model.User;
 import javafx.fxml.FXML;
 import javafx.fxml.FXMLLoader;
 import javafx.fxml.Initializable;
@@ -18,16 +18,17 @@ import java.util.ResourceBundle;
 
 public class LoginController implements Initializable {
 
-    @FXML private TextField    usernameField;
+    @FXML private TextField     usernameField;
     @FXML private PasswordField passwordField;
     @FXML private Label         errorLabel;
 
-    private AuthOperations authOperations;
-    private DBOperations   dbOperations;
+    private DBOperations dbOperations;
+    private User         loggedInUser;
 
-    public void setDependencies(AuthOperations authOperations, DBOperations dbOperations) {
-        this.authOperations = authOperations;
-        this.dbOperations   = dbOperations;
+    // FIX: Removed non-existent AuthOperations parameter — login is handled
+    //      via DBOperations.loginUser() which returns the User (or null).
+    public void setDependencies(DBOperations dbOperations) {
+        this.dbOperations = dbOperations;
     }
 
     @Override
@@ -44,7 +45,10 @@ public class LoginController implements Initializable {
             return;
         }
 
-        if (authOperations.verifyLogin(username, password)) {
+        // FIX: Replace authOperations.verifyLogin() with dbOperations.loginUser()
+        //      which returns the matching User object, or null on failure.
+        loggedInUser = dbOperations.loginUser(username, password);
+        if (loggedInUser != null) {
             openMainScreen();
         } else {
             errorLabel.setText("Invalid username or password.");
@@ -58,7 +62,9 @@ public class LoginController implements Initializable {
             Parent root = loader.load();
 
             FXMLController controller = loader.getController();
-            controller.initializeWithDependencies(dbOperations);
+            // FIX: Pass loggedInUser.getId() so FXMLController knows whose
+            //      passwords to load (initializeWithDependencies requires two args).
+            controller.initializeWithDependencies(dbOperations, loggedInUser.getId());
 
             Stage stage = (Stage) usernameField.getScene().getWindow();
             stage.setScene(new Scene(root, 820, 640));
