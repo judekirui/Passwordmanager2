@@ -4,59 +4,48 @@ import model.passwords;
 import model.User;
 import java.util.List;
 
-/**
- * DBOperations - Facade that routes each call to a fresh DBOperationsImpl.
- *
- * Mirrors database2's DBOperations pattern exactly:
- *   - Each method creates a new DBOperationsImpl (typed as its specific interface)
- *   - The caller (GUI / MainApp) only ever talks to DBOperations
- *   - DBOperationsImpl is never imported or referenced outside this package
- *
- * This is the ONLY class the rest of the application (views, MainApp) should import
- * from the database package.
- */
 public class DBOperations {
 
-    // ---- SELECT operations ----
+    //SELECT operations 
 
     public List<passwords> getAllPasswords(int userId) {
-        DBOSelect dbo = new DBOperationsImpl();
+        PasswordDAO dbo = new PasswordDAOImpl();
         return dbo.getAllPasswords(userId);
     }
 
     public List<passwords> searchPasswords(int userId, String keyword) {
-        DBOSelect dbo = new DBOperationsImpl();
+        PasswordDAO dbo = new PasswordDAOImpl();
         return dbo.searchPasswords(userId, keyword);
     }
 
     public User loginUser(String username, String password) {
-        DBOSelect dbo = new DBOperationsImpl();
+        UserDAO dbo = new UserDAOImpl();
         return dbo.loginUser(username, password);
     }
 
-    // ---- INSERT operations ----
+    //INSERT operations 
 
     public boolean addPassword(passwords entry) {
-        DBOInsert dbo = new DBOperationsImpl();
+        PasswordDAO dbo = new PasswordDAOImpl();
         return dbo.addPassword(entry);
     }
 
     public boolean registerUser(String username, String password) {
-        DBOInsert dbo = new DBOperationsImpl();
+        UserDAO dbo = new UserDAOImpl();
         return dbo.registerUser(username, password);
     }
 
-    // ---- UPDATE operations ----
+    //UPDATE operations 
 
     public boolean updatePassword(passwords entry) {
-        DBOUpdate dbo = new DBOperationsImpl();
+        PasswordDAO dbo = new PasswordDAOImpl();
         return dbo.updatePassword(entry);
     }
 
-    // ---- DELETE operations ----
+    //DELETE operations 
 
     public boolean deletePassword(int id, int userId) {
-        DBODelete dbo = new DBOperationsImpl();
+        PasswordDAO dbo = new PasswordDAOImpl();
         return dbo.deletePassword(id, userId);
     }
 }

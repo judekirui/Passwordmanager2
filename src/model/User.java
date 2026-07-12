@@ -1,10 +1,6 @@
 package model;
 
-/**
- * User - Represents an authenticated application user.
- *
- * SRP: Only holds user identity data; no DB or UI logic.
- */
+/**User**/
 public class User {
 
     private int    id;

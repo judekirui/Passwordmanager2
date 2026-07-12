@@ -16,7 +16,7 @@ public class passwords{
     private String sitePassword;
     private String notes;
 
-    /** Constructor for a NEW entry (DB will assign the id). */
+   //New Entries
     public passwords(int userId, String website, String siteUsername,
                          String sitePassword, String notes) {
         this.userId       = userId;
@@ -26,7 +26,7 @@ public class passwords{
         this.notes        = notes;
     }
 
-    /** Constructor for an EXISTING entry retrieved from the database. */
+    //Existing Entries
     public passwords(int id, int userId, String website, String siteUsername,
                          String sitePassword, String notes) {
         this.id           = id;
@@ -37,9 +37,7 @@ public class passwords{
         this.notes        = notes;
     }
 
-    // ----------------------------------------------------------------
-    // Getters
-    // ----------------------------------------------------------------
+    //Getters
     public int    getId()           { return id; }
     public int    getUserId()       { return userId; }
     public String getWebsite()      { return website; }
@@ -47,9 +45,7 @@ public class passwords{
     public String getSitePassword() { return sitePassword; }
     public String getNotes()        { return notes; }
 
-    // ----------------------------------------------------------------
-    // Setters
-    // ----------------------------------------------------------------
+    //Setters
     public void setId(int id)                       { this.id = id; }
     public void setUserId(int userId)               { this.userId = userId; }
     public void setWebsite(String website)          { this.website = website; }

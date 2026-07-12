@@ -20,24 +20,10 @@ import javafx.scene.text.Font;
 import javafx.scene.text.FontWeight;
 import javafx.stage.Stage;
 
-/**
- * LoginView - Login screen.
- *
- * CHANGE FROM PREVIOUS VERSION:
- *   Before: received IUserDAO + IPasswordDAO (two separate interface fields).
- *   After:  receives one DBOperations facade covering both.
- *
- * Constructor signature:
- *   Before: LoginView(IUserDAO, IPasswordDAO, IPasswordStrengthChecker)
- *   After:  LoginView(DBOperations, IPasswordStrengthChecker)
- *
- * Method call changes:
- *   userDAO.login(...)      →  dbOps.loginUser(...)
- */
+
 public class LoginView {
 
-    // CHANGED: single DBOperations facade replaces IUserDAO + IPasswordDAO
-    private final DBOperations           dbOps;
+    private final DBOperations dbOps;
     private final IPasswordStrengthChecker strengthChecker;
 
     private TextField     usernameField;
@@ -130,10 +116,8 @@ public class LoginView {
         primaryStage.show();
     }
 
-    // ----------------------------------------------------------------
     // Private actions
-    // ----------------------------------------------------------------
-
+  
     private void handleLogin(Stage stage) {
         String username = usernameField.getText().trim();
         String password = passwordField.getText();
@@ -143,7 +127,6 @@ public class LoginView {
             return;
         }
 
-        // CHANGED: dbOps.loginUser() replaces userDAO.login()
         User user = dbOps.loginUser(username, password);
 
         if (user != null) {
@@ -159,7 +142,6 @@ public class LoginView {
 
     private void openRegisterWindow() {
         Stage regStage = new Stage();
-        // CHANGED: pass dbOps (not IUserDAO) to RegisterView
         RegisterView registerView = new RegisterView(dbOps);
         registerView.start(regStage);
     }

@@ -16,6 +16,7 @@ import javafx.scene.control.Button;
 import javafx.scene.control.Label;
 import javafx.scene.control.Separator;
 import javafx.scene.control.TableColumn;
+import javafx.scene.control.TableCell;
 import javafx.scene.control.TableView;
 import javafx.scene.control.TextInputDialog;
 import javafx.scene.control.TextField;
@@ -26,6 +27,7 @@ import javafx.scene.layout.VBox;
 import javafx.scene.text.Font;
 import javafx.scene.text.FontWeight;
 import javafx.stage.Stage;
+import javafx.util.Callback;
 import java.util.List;
 
 /**
@@ -54,6 +56,7 @@ public class MainView {
     private ObservableList<passwords> passwordList;
     private User                          currentUser;
     private TextField                     searchField;
+    private boolean                       passwordsVisible = false;
 
     public MainView(DBOperations dbOps, IPasswordStrengthChecker strengthChecker) {
         this.dbOps           = dbOps;
@@ -127,6 +130,22 @@ public class MainView {
                 new TableColumn<passwords, String>("Password");
         passwordCol.setCellValueFactory(new PropertyValueFactory<passwords, String>("sitePassword"));
         passwordCol.setPrefWidth(180);
+        passwordCol.setCellFactory(new Callback<TableColumn<passwords, String>, TableCell<passwords, String>>() {
+            @Override
+            public TableCell<passwords, String> call(TableColumn<passwords, String> column) {
+                return new TableCell<passwords, String>() {
+                    @Override
+                    protected void updateItem(String item, boolean empty) {
+                        super.updateItem(item, empty);
+                        if (empty || item == null) {
+                            setText(null);
+                        } else {
+                            setText(passwordsVisible ? item : maskPassword(item));
+                        }
+                    }
+                };
+            }
+        });
 
         TableColumn<passwords, String> notesCol =
                 new TableColumn<passwords, String>("Notes");
@@ -198,6 +217,19 @@ public class MainView {
             }
         });
 
+        final Button togglePasswordsBtn = new Button("Show Passwords");
+        togglePasswordsBtn.setStyle(
+            "-fx-background-color: #34495e; -fx-text-fill: white; " +
+            "-fx-background-radius: 4; -fx-padding: 10 25 10 25; -fx-font-weight: bold;");
+        togglePasswordsBtn.setOnAction(new EventHandler<ActionEvent>() {
+            @Override
+            public void handle(ActionEvent event) {
+                passwordsVisible = !passwordsVisible;
+                togglePasswordsBtn.setText(passwordsVisible ? "Hide Passwords" : "Show Passwords");
+                tableView.refresh();
+            }
+        });
+
         Button logoutBtn = new Button("Logout");
         logoutBtn.setStyle(
             "-fx-background-color: #7f8c8d; -fx-text-fill: white; " +
@@ -213,7 +245,7 @@ public class MainView {
         });
 
         HBox buttonBox = new HBox(15,
-                addBtn, editBtn, deleteBtn, generateBtn, logoutBtn);
+                addBtn, editBtn, deleteBtn, generateBtn, togglePasswordsBtn, logoutBtn);
         buttonBox.setPadding(new Insets(15, 0, 15, 0));
 
         VBox topBox = new VBox(15,
@@ -314,5 +346,13 @@ public class MainView {
         dialog.setHeaderText("Generated Password");
         dialog.setContentText("Strength: " + strength + "\n\nCopy this password:");
         dialog.showAndWait();
+    }
+
+    private String maskPassword(String password) {
+        StringBuilder masked = new StringBuilder(password.length());
+        for (int i = 0; i < password.length(); i++) {
+            masked.append('\u2022');
+        }
+        return masked.toString();
     }
 }
